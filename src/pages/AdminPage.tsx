@@ -24,6 +24,7 @@ import {
   SpinnerGap,
 } from '@phosphor-icons/react';
 import { useCms } from '../cms/CmsContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import {
   createDefaultCmsData,
   mergeWithDefaults,
@@ -41,6 +42,7 @@ import {
   adminChangePassword,
   setStoredToken,
 } from '../admin/adminApi';
+import { adminCopy } from '../admin/adminI18n';
 import { ImageUploadSlot } from '../admin/ImageUploadSlot';
 import { GalleryManager } from '../admin/GalleryManager';
 import { PostsManager } from '../admin/PostsManager';
@@ -56,19 +58,27 @@ type AdminTab =
   | 'media'
   | 'settings';
 
-const GALLERY_OPTIONS = [
-  { id: 'portret', label: 'ფოტოგრაფი — პორტრეტი (Portret)' },
-  { id: 'reportaz', label: 'ფოტოგრაფი — რეპორტაჟი (Reportaż)' },
-  { id: 'lifestyle', label: 'ფოტოგრაფი — ლაიფსტაილი (Lifestyle)' },
-  { id: 'wnetrza', label: 'ფოტოგრაფი — ინტერიერი (Wnętrza)' },
-  { id: 'podroze', label: 'ფოტოგრაფი — მოგზაურობა (Podróże)', captions: true },
-  { id: 'illustrator', label: 'ილუსტრატორი (Ilustrator)' },
-  { id: 'iris_art', label: 'Iris — თვალის ნამუშევრები (Artworks)', noWide: true },
-  { id: 'iris_exhibition', label: 'Iris — გამოფენის ფოტოები (Exhibition)' },
+const GALLERY_META = [
+  { id: 'portret' },
+  { id: 'reportaz' },
+  { id: 'lifestyle' },
+  { id: 'wnetrza' },
+  { id: 'podroze', captions: true },
+  { id: 'illustrator' },
+  { id: 'iris_art', noWide: true },
+  { id: 'iris_exhibition' },
+];
+
+const LANG_BUTTONS: { code: Language; label: string }[] = [
+  { code: 'pl', label: 'PL' },
+  { code: 'ka', label: 'ქარ' },
+  { code: 'en', label: 'EN' },
 ];
 
 export const AdminPage: React.FC = () => {
   const { cms, updatedAt, setCmsLocal, refreshCms } = useCms();
+  const { lang: uiLang, setLang: setUiLang } = useLanguage();
+  const ui = adminCopy[uiLang];
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authed, setAuthed] = useState(false);
@@ -82,10 +92,9 @@ export const AdminPage: React.FC = () => {
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('home');
-  const [editLang, setEditLang] = useState<Language>('ka');
+  const [editLang, setEditLang] = useState<Language>(uiLang);
   const [selectedGallery, setSelectedGallery] = useState<string>('portret');
 
-  // Password change state
   const [curPass, setCurPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -103,6 +112,11 @@ export const AdminPage: React.FC = () => {
       setDraft(JSON.parse(JSON.stringify(cms)));
     }
   }, [cms, dirty]);
+
+  const handleSwitchUiLang = (next: Language) => {
+    setUiLang(next);
+    setEditLang(next);
+  };
 
   const showToast = (type: 'ok' | 'err', text: string) => {
     setToast({ type, text });
@@ -125,7 +139,7 @@ export const AdminPage: React.FC = () => {
       setPasswordInput('');
       await refreshCms();
     } else {
-      setLoginError(res.error || 'არასწორი პაროლი');
+      setLoginError(ui.login.invalidPassword);
     }
   };
 
@@ -141,37 +155,35 @@ export const AdminPage: React.FC = () => {
     if (res.ok) {
       setCmsLocal(draft, res.updatedAt ?? new Date().toISOString());
       setDirty(false);
-      showToast('ok', 'ცვლილებები შენახულია და ცოცხლად გამოქვეყნდა საიტზე!');
+      showToast('ok', ui.toasts.saved);
     } else {
-      showToast('err', res.error || 'შენახვა ვერ მოხერხდა');
+      showToast('err', res.error || ui.toasts.saveError);
     }
   };
 
   const handleRestoreBackup = async () => {
-    if (!window.confirm('დავაბრუნოთ წინა შენახული ვერსია?')) return;
+    if (!window.confirm(ui.confirms.restoreBackup)) return;
     const res = await adminRestoreBackup();
     if (res.ok && res.data) {
       const merged = mergeWithDefaults(res.data);
       setDraft(merged);
       setCmsLocal(merged, res.updatedAt);
       setDirty(false);
-      showToast('ok', 'წინა ვერსია წარმატებით აღდგა!');
+      showToast('ok', ui.toasts.restored);
     } else {
-      showToast('err', res.error || 'წინა ბექაფი ვერ მოიძებნა');
+      showToast('err', res.error || ui.toasts.restoreError);
     }
   };
 
   const handleResetAll = async () => {
-    if (!window.confirm('ნამდვილად გსურთ საიტის საწყის (ქარხნულ) ტექსტებსა და ფოტოებზე დაბრუნება?')) {
-      return;
-    }
+    if (!window.confirm(ui.confirms.resetAll)) return;
     const ok = await adminResetCms();
     if (ok) {
       const fresh = createDefaultCmsData();
       setDraft(fresh);
       setCmsLocal(fresh, null);
       setDirty(false);
-      showToast('ok', 'საიტი დაუბრუნდა საწყის მდგომარეობას.');
+      showToast('ok', ui.toasts.resetDone);
     }
   };
 
@@ -193,9 +205,9 @@ export const AdminPage: React.FC = () => {
       const merged = mergeWithDefaults(parsed);
       setDraft(merged);
       setDirty(true);
-      showToast('ok', 'JSON ჩაიტვირთა! დააჭირეთ „შენახვა და გამოქვეყნება“-ს.');
+      showToast('ok', ui.toasts.importOk);
     } catch {
-      showToast('err', 'არასწორი JSON ფაილი.');
+      showToast('err', ui.toasts.importErr);
     }
   };
 
@@ -206,15 +218,16 @@ export const AdminPage: React.FC = () => {
     if (res.ok) {
       setCurPass('');
       setNewPass('');
-      setPassMsg({ type: 'ok', text: 'პაროლი წარმატებით შეიცვალა!' });
+      setPassMsg({ type: 'ok', text: ui.toasts.passChanged });
     } else {
-      setPassMsg({ type: 'err', text: res.error || 'პაროლის შეცვლა ვერ მოხერხდა' });
+      setPassMsg({ type: 'err', text: res.error || ui.toasts.passErr });
     }
   };
 
-  // Helper to update translation field in current editLang
   const tLang = draft.translations[editLang];
-  const updateLangT = (updater: (t: CmsData['translations'][Language]) => CmsData['translations'][Language]) => {
+  const updateLangT = (
+    updater: (t: CmsData['translations'][Language]) => CmsData['translations'][Language]
+  ) => {
     updateDraft((prev) => ({
       ...prev,
       translations: {
@@ -232,35 +245,45 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  // LOGIN SCREEN
+  // LOGIN SCREEN (Localized PL / KA / EN)
   if (!authed) {
     return (
       <div className="min-h-screen w-full bg-black text-white flex items-center justify-center p-5">
         <div className="w-full max-w-md border border-white/20 bg-zinc-950 p-8 space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <img
               src={resolveImgSrc(cms.homeAssets.logoSmall)}
               alt="PAT."
               className="h-12 w-auto object-contain"
             />
-            <span className="border border-white/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white/80">
-              CMS ADMIN
-            </span>
+            <div className="inline-flex items-center border border-white/25 bg-black">
+              {LANG_BUTTONS.map((btn) => (
+                <button
+                  key={btn.code}
+                  type="button"
+                  onClick={() => handleSwitchUiLang(btn.code)}
+                  className={[
+                    'cursor-pointer px-2.5 py-1 text-xs font-bold uppercase transition-colors',
+                    uiLang === btn.code ? 'bg-white text-black' : 'text-white/70 hover:text-white',
+                  ].join(' ')}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>
             <h1 className="text-2xl font-normal uppercase tracking-wide text-white">
-              ადმინ პანელში შესვლა
+              {ui.login.title}
             </h1>
-            <p className="mt-1.5 text-xs text-white/60">
-              შეიყვანეთ ადმინისტრატორის პაროლი საიტის სამართავად
-            </p>
+            <p className="mt-1.5 text-xs text-white/60">{ui.login.subtitle}</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="admin-password" className="text-xs uppercase tracking-wider text-white/80">
-                პაროლი
+                {ui.login.passwordLabel}
               </label>
               <div className="relative">
                 <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/45" />
@@ -288,13 +311,13 @@ export const AdminPage: React.FC = () => {
               disabled={loggingIn}
               className="cursor-pointer w-full bg-white py-3 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200 transition-colors disabled:opacity-50"
             >
-              {loggingIn ? 'შემოწმება...' : 'შესვლა'}
+              {loggingIn ? ui.login.checking : ui.login.submit}
             </button>
           </form>
 
           <div className="border-t border-white/15 pt-4 text-center">
             <Link to="/" className="text-xs uppercase tracking-wider text-white/60 hover:text-white">
-              ← საიტზე დაბრუნება
+              {ui.login.backToSite}
             </Link>
           </div>
         </div>
@@ -302,8 +325,7 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  // GALLERY SELECTOR DATA
-  const currentGalleryMeta = GALLERY_OPTIONS.find((g) => g.id === selectedGallery)!;
+  const currentGalleryMeta = GALLERY_META.find((g) => g.id === selectedGallery)!;
   const getSelectedGalleryPhotos = () => {
     if (selectedGallery === 'illustrator') return draft.illustratorGallery;
     if (selectedGallery === 'iris_art') return draft.irisAssets.artworkGallery.map((id) => ({ id }));
@@ -332,13 +354,13 @@ export const AdminPage: React.FC = () => {
   };
 
   const tabs: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'მთავარი & ტექსტები', icon: <House size={16} /> },
-    { id: 'galleries', label: 'გალერეები & განლაგება', icon: <Images size={16} /> },
-    { id: 'posts', label: `პოსტები & გვერდები (${draft.posts.length})`, icon: <Article size={16} /> },
-    { id: 'campaigns', label: `კამპანიები (${draft.productCampaigns.length})`, icon: <Briefcase size={16} /> },
-    { id: 'video_iris', label: 'ვიდეო / Iris / დიზაინი', icon: <FilmStrip size={16} /> },
-    { id: 'media', label: 'მედია ბიბლიოთეკა', icon: <FolderOpen size={16} /> },
-    { id: 'settings', label: 'კონტაქტი & პარამეტრები', icon: <Gear size={16} /> },
+    { id: 'home', label: ui.tabs.home, icon: <House size={16} /> },
+    { id: 'galleries', label: ui.tabs.galleries, icon: <Images size={16} /> },
+    { id: 'posts', label: `${ui.tabs.posts} (${draft.posts.length})`, icon: <Article size={16} /> },
+    { id: 'campaigns', label: `${ui.tabs.campaigns} (${draft.productCampaigns.length})`, icon: <Briefcase size={16} /> },
+    { id: 'video_iris', label: ui.tabs.videoIris, icon: <FilmStrip size={16} /> },
+    { id: 'media', label: ui.tabs.media, icon: <FolderOpen size={16} /> },
+    { id: 'settings', label: ui.tabs.settings, icon: <Gear size={16} /> },
   ];
 
   return (
@@ -354,32 +376,55 @@ export const AdminPage: React.FC = () => {
             />
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-white">
-                StudioPat Admin CMS
+                {ui.topbar.cmsTitle}
               </p>
               <p className="text-[11px] text-white/50">
                 {dirty
-                  ? '● გაქვთ შეუნახავი ცვლილებები'
+                  ? ui.topbar.unsaved
                   : updatedAt
-                  ? `ბოლო განახლება: ${new Date(updatedAt).toLocaleString()}`
-                  : 'საწყისი კონტენტი'}
+                  ? `${ui.topbar.lastUpdated} ${new Date(updatedAt).toLocaleString()}`
+                  : ui.topbar.defaultContent}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Editing Language Switcher */}
-            <div className="inline-flex items-center border border-white/25 bg-zinc-950 mr-1">
-              {(['ka', 'pl', 'en'] as Language[]).map((l) => (
+            {/* Panel UI Language Switcher */}
+            <div className="inline-flex items-center gap-1.5 border border-white/20 bg-zinc-950 pl-2.5 pr-1 py-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                {ui.topbar.uiLangLabel}:
+              </span>
+              {LANG_BUTTONS.map((btn) => (
                 <button
-                  key={l}
+                  key={`ui-${btn.code}`}
                   type="button"
-                  onClick={() => setEditLang(l)}
+                  onClick={() => handleSwitchUiLang(btn.code)}
                   className={[
-                    'cursor-pointer px-2.5 py-1.5 text-xs font-bold uppercase transition-colors',
-                    editLang === l ? 'bg-white text-black' : 'text-white/70 hover:text-white',
+                    'cursor-pointer px-2 py-0.5 text-[11px] font-bold uppercase transition-colors',
+                    uiLang === btn.code ? 'bg-white text-black' : 'text-white/70 hover:text-white',
                   ].join(' ')}
                 >
-                  {l === 'ka' ? 'ქარ' : l.toUpperCase()}
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Content Editing Language Switcher */}
+            <div className="inline-flex items-center gap-1.5 border border-white/20 bg-zinc-950 pl-2.5 pr-1 py-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                {ui.topbar.contentLangLabel}:
+              </span>
+              {LANG_BUTTONS.map((btn) => (
+                <button
+                  key={`edit-${btn.code}`}
+                  type="button"
+                  onClick={() => setEditLang(btn.code)}
+                  className={[
+                    'cursor-pointer px-2 py-0.5 text-[11px] font-bold uppercase transition-colors',
+                    editLang === btn.code ? 'bg-white text-black' : 'text-white/70 hover:text-white',
+                  ].join(' ')}
+                >
+                  {btn.label}
                 </button>
               ))}
             </div>
@@ -396,7 +441,7 @@ export const AdminPage: React.FC = () => {
               ].join(' ')}
             >
               {saving ? <SpinnerGap size={16} className="animate-spin" /> : <FloppyDisk size={16} weight="bold" />}
-              <span>{saving ? 'ინახება...' : 'შენახვა და გამოქვეყნება'}</span>
+              <span>{saving ? ui.topbar.saving : ui.topbar.save}</span>
             </button>
 
             <Link
@@ -405,13 +450,13 @@ export const AdminPage: React.FC = () => {
               className="inline-flex items-center gap-1.5 border border-white/25 px-3 py-2 text-xs uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
             >
               <ArrowSquareOut size={15} />
-              <span className="hidden sm:inline">საიტის ნახვა</span>
+              <span className="hidden sm:inline">{ui.topbar.viewSite}</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
-              title="გამოსვლა"
+              title={ui.topbar.logout}
               className="cursor-pointer inline-flex items-center gap-1.5 border border-white/20 px-3 py-2 text-xs uppercase text-white/75 hover:border-red-400 hover:text-red-400 transition-colors"
             >
               <SignOut size={15} />
@@ -442,7 +487,7 @@ export const AdminPage: React.FC = () => {
         </div>
       </header>
 
-      {/* TOAST NOTIFICATION */}
+      {/* TOAST */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 border border-white/25 bg-black px-5 py-3.5 shadow-2xl">
           {toast.type === 'ok' ? (
@@ -461,12 +506,12 @@ export const AdminPage: React.FC = () => {
           <div className="space-y-8">
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-5">
               <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                მთავარი გვერდის ტექსტები ({editLang.toUpperCase()})
+                {ui.home.textsHeading} ({editLang.toUpperCase()})
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs uppercase text-white/70">ჰერო სლოგანი (Tagline)</label>
+                  <label className="text-xs uppercase text-white/70">{ui.home.tagline}</label>
                   <input
                     type="text"
                     value={tLang.home.tagline}
@@ -477,7 +522,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs uppercase text-white/70">პროფესიული სუბტიტრი</label>
+                  <label className="text-xs uppercase text-white/70">{ui.home.subtitle}</label>
                   <input
                     type="text"
                     value={tLang.nav.subtitle}
@@ -488,7 +533,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs uppercase text-white/70">ჩემ შესახებ — სათაური ხაზი 1</label>
+                  <label className="text-xs uppercase text-white/70">{ui.home.aboutLine1}</label>
                   <input
                     type="text"
                     value={tLang.home.aboutTitleLine1}
@@ -499,7 +544,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs uppercase text-white/70">ჩემ შესახებ — სათაური ხაზი 2</label>
+                  <label className="text-xs uppercase text-white/70">{ui.home.aboutLine2}</label>
                   <input
                     type="text"
                     value={tLang.home.aboutTitleLine2}
@@ -512,7 +557,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div className="space-y-3">
-                <label className="text-xs uppercase text-white/70">ბიოგრაფიის პარაგრაფები</label>
+                <label className="text-xs uppercase text-white/70">{ui.home.bioParagraphs}</label>
                 <textarea
                   rows={2}
                   value={tLang.home.aboutP1}
@@ -584,12 +629,12 @@ export const AdminPage: React.FC = () => {
               </div>
             </section>
 
-            {/* Creative Process Items */}
+            {/* Creative Process */}
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
                 <div className="flex items-center gap-3">
                   <h2 className="text-base font-bold uppercase tracking-wider text-white">
-                    შემოქმედებითი პროცესი ({editLang.toUpperCase()})
+                    {ui.home.processHeading} ({editLang.toUpperCase()})
                   </h2>
                   <input
                     type="text"
@@ -607,14 +652,17 @@ export const AdminPage: React.FC = () => {
                       ...t,
                       home: {
                         ...t.home,
-                        processItems: [...t.home.processItems, { title: 'NEW ITEM', body: '' }],
+                        processItems: [
+                          ...t.home.processItems,
+                          { title: ui.home.newBlockTitle, body: '' },
+                        ],
                       },
                     }))
                   }
                   className="cursor-pointer inline-flex items-center gap-1.5 bg-white px-3 py-1.5 text-xs font-bold uppercase text-black"
                 >
                   <Plus size={14} />
-                  <span>ბლოკის დამატება</span>
+                  <span>{ui.home.addBlock}</span>
                 </button>
               </div>
 
@@ -678,13 +726,14 @@ export const AdminPage: React.FC = () => {
             {/* Home Images */}
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-6">
               <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                მთავარი გვერდის სურათები
+                {ui.home.imagesHeading}
               </h2>
 
               <GalleryManager
-                title="ჰეროს 6 კვადრატული ფოტოს ზოლი (Hero Strip)"
+                title={ui.home.heroStripTitle}
                 photos={draft.homeAssets.heroStrip.map((id) => ({ id }))}
                 allowWideToggle={false}
+                ui={ui}
                 onChange={(next) =>
                   updateDraft((p) => ({
                     ...p,
@@ -695,8 +744,9 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4">
                 <ImageUploadSlot
-                  label="ბიოგრაფიის პორტრეტი (შავ-თეთრი)"
+                  label={ui.home.bioPortrait}
                   value={draft.homeAssets.portraitBio}
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({
                       ...p,
@@ -705,9 +755,10 @@ export const AdminPage: React.FC = () => {
                   }
                 />
                 <ImageUploadSlot
-                  label="სტუდიის ფოტო 1 (მარცხენა)"
+                  label={ui.home.studioPhoto1}
                   value={draft.homeAssets.studioPair[0]}
                   aspectClass="aspect-[560/392]"
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({
                       ...p,
@@ -719,9 +770,10 @@ export const AdminPage: React.FC = () => {
                   }
                 />
                 <ImageUploadSlot
-                  label="სტუდიის ფოტო 2 (მარჯვენა)"
+                  label={ui.home.studioPhoto2}
                   value={draft.homeAssets.studioPair[1]}
                   aspectClass="aspect-[560/392]"
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({
                       ...p,
@@ -741,7 +793,7 @@ export const AdminPage: React.FC = () => {
         {activeTab === 'galleries' && (
           <div className="space-y-6">
             <div className="flex flex-wrap gap-2">
-              {GALLERY_OPTIONS.map((opt) => (
+              {GALLERY_META.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -753,16 +805,15 @@ export const AdminPage: React.FC = () => {
                       : 'border-white/20 bg-zinc-950 text-white/80 hover:border-white',
                   ].join(' ')}
                 >
-                  {opt.label}
+                  {ui.galleriesList[opt.id]}
                 </button>
               ))}
             </div>
 
-            {/* Category intro text */}
             {['portret', 'reportaz', 'lifestyle', 'wnetrza', 'podroze'].includes(selectedGallery) && (
               <div className="border border-white/15 bg-zinc-950 p-4 space-y-2">
                 <label className="text-xs uppercase text-white/70">
-                  კატეგორიის შესავალი ტექსტი ({editLang.toUpperCase()})
+                  {ui.gallery.categoryIntro} ({editLang.toUpperCase()})
                 </label>
                 <textarea
                   rows={2}
@@ -787,7 +838,7 @@ export const AdminPage: React.FC = () => {
             {selectedGallery === 'illustrator' && (
               <div className="border border-white/15 bg-zinc-950 p-4 space-y-2">
                 <label className="text-xs uppercase text-white/70">
-                  ილუსტრატორის შესავალი ტექსტი ({editLang.toUpperCase()})
+                  {ui.gallery.illustratorIntro} ({editLang.toUpperCase()})
                 </label>
                 <textarea
                   rows={3}
@@ -805,11 +856,12 @@ export const AdminPage: React.FC = () => {
 
             <div className="border border-white/15 bg-zinc-950 p-5 sm:p-6">
               <GalleryManager
-                title={currentGalleryMeta.label}
+                title={ui.galleriesList[selectedGallery]}
                 photos={getSelectedGalleryPhotos()}
                 allowWideToggle={!currentGalleryMeta.noWide}
                 allowCaptions={Boolean(currentGalleryMeta.captions)}
                 editLang={editLang}
+                ui={ui}
                 onChange={setSelectedGalleryPhotos}
               />
             </div>
@@ -825,6 +877,7 @@ export const AdminPage: React.FC = () => {
               updateDraft((p) => ({ ...p, showPostsPageInMenu: next }))
             }
             editLang={editLang}
+            ui={ui}
             onChange={(next) => updateDraft((p) => ({ ...p, posts: next }))}
           />
         )}
@@ -834,18 +887,18 @@ export const AdminPage: React.FC = () => {
           <CampaignsManager
             campaigns={draft.productCampaigns}
             editLang={editLang}
+            ui={ui}
             onChange={(next) => updateDraft((p) => ({ ...p, productCampaigns: next }))}
           />
         )}
 
-        {/* TAB 5: VIDEO REELS, IRIS PRICING & GRAPHIC DESIGNER */}
+        {/* TAB 5: VIDEO, IRIS PRICING & GRAPHIC DESIGNER */}
         {activeTab === 'video_iris' && (
           <div className="space-y-8">
-            {/* Video Reels */}
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
                 <h2 className="text-base font-bold uppercase tracking-wider text-white">
-                  ვიდეო პროექტები / Reels ({editLang.toUpperCase()})
+                  {ui.videoIris.videoHeading} ({editLang.toUpperCase()})
                 </h2>
                 <button
                   type="button"
@@ -862,7 +915,7 @@ export const AdminPage: React.FC = () => {
                   className="cursor-pointer inline-flex items-center gap-1.5 bg-white px-3.5 py-2 text-xs font-bold uppercase text-black"
                 >
                   <Plus size={14} />
-                  <span>ვიდეოს დამატება</span>
+                  <span>{ui.videoIris.addVideo}</span>
                 </button>
               </div>
 
@@ -879,9 +932,10 @@ export const AdminPage: React.FC = () => {
                 {draft.videoReels.map((reel, idx) => (
                   <div key={reel.id} className="border border-white/15 bg-black p-4 space-y-3">
                     <ImageUploadSlot
-                      label={`ვიდეო #${idx + 1} პოსტერი`}
+                      label={ui.videoIris.videoPoster(idx + 1)}
                       value={reel.thumb}
                       aspectClass="aspect-[2/3]"
+                      ui={ui}
                       onChange={(url) =>
                         updateDraft((p) => ({
                           ...p,
@@ -900,7 +954,7 @@ export const AdminPage: React.FC = () => {
                           ),
                         }))
                       }
-                      placeholder="სათაური"
+                      placeholder={ui.videoIris.titlePlaceholder}
                       className="w-full border border-white/20 bg-zinc-950 px-2.5 py-1.5 text-xs font-bold text-white"
                     />
                     <textarea
@@ -916,7 +970,7 @@ export const AdminPage: React.FC = () => {
                           ),
                         }))
                       }
-                      placeholder="აღწერა"
+                      placeholder={ui.videoIris.descPlaceholder}
                       className="w-full border border-white/20 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
                     />
                     <input
@@ -970,7 +1024,7 @@ export const AdminPage: React.FC = () => {
                         }
                         className="cursor-pointer inline-flex items-center gap-1 text-xs text-red-400"
                       >
-                        <Trash size={14} /> წაშლა
+                        <Trash size={14} /> {ui.videoIris.delete}
                       </button>
                     </div>
                   </div>
@@ -982,7 +1036,7 @@ export const AdminPage: React.FC = () => {
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
                 <h2 className="text-base font-bold uppercase tracking-wider text-white">
-                  Iris პროექტი — ფასების ცხრილი ({editLang.toUpperCase()})
+                  {ui.videoIris.irisPricingHeading} ({editLang.toUpperCase()})
                 </h2>
                 <button
                   type="button"
@@ -993,7 +1047,7 @@ export const AdminPage: React.FC = () => {
                         ...t.iris,
                         pricingRows: [
                           ...t.iris.pricingRows,
-                          { label: 'ახალი ფორმატი', single: '0', together: '0' },
+                          { label: ui.videoIris.newFormat, single: '0', together: '0' },
                         ],
                       },
                     }))
@@ -1001,7 +1055,7 @@ export const AdminPage: React.FC = () => {
                   className="cursor-pointer inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 text-xs font-bold uppercase text-black"
                 >
                   <Plus size={14} />
-                  <span>ფასის რიგის დამატება</span>
+                  <span>{ui.videoIris.addPriceRow}</span>
                 </button>
               </div>
 
@@ -1079,38 +1133,43 @@ export const AdminPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-4">
                 <ImageUploadSlot
-                  label="ინტერიერის ბანერი"
+                  label={ui.videoIris.decorBanner}
                   value={draft.irisAssets.decorBanner}
                   aspectClass="aspect-[910/480]"
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({ ...p, irisAssets: { ...p.irisAssets, decorBanner: url } }))
                   }
                 />
                 <ImageUploadSlot
-                  label="პაემნის ბანერი"
+                  label={ui.videoIris.dateBanner}
                   value={draft.irisAssets.dateBanner}
                   aspectClass="aspect-[910/480]"
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({ ...p, irisAssets: { ...p.irisAssets, dateBanner: url } }))
                   }
                 />
                 <ImageUploadSlot
-                  label="ქაღალდი MAT"
+                  label={ui.videoIris.matteImg}
                   value={draft.irisAssets.matteImg}
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({ ...p, irisAssets: { ...p.irisAssets, matteImg: url } }))
                   }
                 />
                 <ImageUploadSlot
-                  label="მინა GLOSS"
+                  label={ui.videoIris.glossImg}
                   value={draft.irisAssets.glossImg}
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({ ...p, irisAssets: { ...p.irisAssets, glossImg: url } }))
                   }
                 />
                 <ImageUploadSlot
-                  label="ვაუჩერის ბანერი"
+                  label={ui.videoIris.voucherImg}
                   value={draft.irisAssets.voucherVisual}
+                  ui={ui}
                   onChange={(url) =>
                     updateDraft((p) => ({ ...p, irisAssets: { ...p.irisAssets, voucherVisual: url } }))
                   }
@@ -1121,12 +1180,12 @@ export const AdminPage: React.FC = () => {
             {/* Graphic Designer */}
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-4">
               <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                გრაფიკული დიზაინერი
+                {ui.videoIris.graphicHeading}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs uppercase text-white/70">CV / პორტფოლიოს PDF ბმული</label>
+                    <label className="text-xs uppercase text-white/70">{ui.videoIris.cvUrlLabel}</label>
                     <input
                       type="url"
                       value={draft.contact.cvPdfUrl}
@@ -1141,7 +1200,7 @@ export const AdminPage: React.FC = () => {
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs uppercase text-white/70">
-                      PDF ტექსტი ({editLang.toUpperCase()})
+                      {ui.videoIris.pdfTextLabel} ({editLang.toUpperCase()})
                     </label>
                     <input
                       type="text"
@@ -1158,9 +1217,10 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <ImageUploadSlot
-                  label="რეზიუმეს / პორტფოლიოს სურათი"
+                  label={ui.videoIris.showcaseImg}
                   value={draft.graphicDesignerShowcase}
                   aspectClass="aspect-[1210/660]"
+                  ui={ui}
                   onChange={(url) => updateDraft((p) => ({ ...p, graphicDesignerShowcase: url }))}
                 />
               </div>
@@ -1169,19 +1229,19 @@ export const AdminPage: React.FC = () => {
         )}
 
         {/* TAB 6: MEDIA LIBRARY */}
-        {activeTab === 'media' && <MediaLibraryTab />}
+        {activeTab === 'media' && <MediaLibraryTab ui={ui} />}
 
         {/* TAB 7: CONTACTS & SETTINGS */}
         {activeTab === 'settings' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section className="border border-white/15 bg-zinc-950 p-6 space-y-4">
               <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                კონტაქტები და სოციალური ქსელები
+                {ui.settings.contactsHeading}
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs uppercase text-white/70">ტელეფონი (GE / WhatsApp)</label>
+                  <label className="text-xs uppercase text-white/70">{ui.settings.phoneGE}</label>
                   <input
                     type="text"
                     value={draft.contact.phoneGE}
@@ -1192,7 +1252,7 @@ export const AdminPage: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs uppercase text-white/70">ტელეფონი (PL)</label>
+                  <label className="text-xs uppercase text-white/70">{ui.settings.phonePL}</label>
                   <input
                     type="text"
                     value={draft.contact.phonePL}
@@ -1205,7 +1265,7 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs uppercase text-white/70">ელ-ფოსტა</label>
+                <label className="text-xs uppercase text-white/70">{ui.settings.email}</label>
                 <input
                   type="email"
                   value={draft.contact.email}
@@ -1218,7 +1278,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="space-y-1">
                 <label className="text-xs uppercase text-white/70">
-                  სტუდიის ლოკაცია ({editLang.toUpperCase()})
+                  {ui.settings.location} ({editLang.toUpperCase()})
                 </label>
                 <input
                   type="text"
@@ -1232,7 +1292,7 @@ export const AdminPage: React.FC = () => {
 
               <div className="space-y-1">
                 <label className="text-xs uppercase text-white/70">
-                  Copyright ({editLang.toUpperCase()})
+                  {ui.settings.copyright} ({editLang.toUpperCase()})
                 </label>
                 <input
                   type="text"
@@ -1268,10 +1328,9 @@ export const AdminPage: React.FC = () => {
             </section>
 
             <div className="space-y-6">
-              {/* Password Change */}
               <section className="border border-white/15 bg-zinc-950 p-6 space-y-4">
                 <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                  ადმინ პაროლის შეცვლა
+                  {ui.settings.passwordHeading}
                 </h2>
                 <form onSubmit={handlePasswordChange} className="space-y-3">
                   <input
@@ -1279,7 +1338,7 @@ export const AdminPage: React.FC = () => {
                     required
                     value={curPass}
                     onChange={(e) => setCurPass(e.target.value)}
-                    placeholder="მიმდინარე პაროლი"
+                    placeholder={ui.settings.currentPass}
                     className="w-full border border-white/20 bg-black px-3 py-2.5 text-sm text-white"
                   />
                   <input
@@ -1288,7 +1347,7 @@ export const AdminPage: React.FC = () => {
                     minLength={6}
                     value={newPass}
                     onChange={(e) => setNewPass(e.target.value)}
-                    placeholder="ახალი პაროლი (მინ. 6 სიმბოლო)"
+                    placeholder={ui.settings.newPass}
                     className="w-full border border-white/20 bg-black px-3 py-2.5 text-sm text-white"
                   />
                   {passMsg && (
@@ -1300,15 +1359,14 @@ export const AdminPage: React.FC = () => {
                     type="submit"
                     className="cursor-pointer bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200"
                   >
-                    პაროლის განახლება
+                    {ui.settings.updatePassBtn}
                   </button>
                 </form>
               </section>
 
-              {/* Backups & Reset */}
               <section className="border border-white/15 bg-zinc-950 p-6 space-y-4">
                 <h2 className="text-base font-bold uppercase tracking-wider text-white border-b border-white/15 pb-3">
-                  ბექაფი და აღდგენა
+                  {ui.settings.backupHeading}
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   <button
@@ -1317,7 +1375,7 @@ export const AdminPage: React.FC = () => {
                     className="cursor-pointer inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 text-xs font-semibold uppercase text-white hover:bg-white hover:text-black transition-colors"
                   >
                     <ArrowCounterClockwise size={15} />
-                    <span>წინა ვერსიის აღდგენა</span>
+                    <span>{ui.settings.restorePrev}</span>
                   </button>
 
                   <button
@@ -1326,12 +1384,12 @@ export const AdminPage: React.FC = () => {
                     className="cursor-pointer inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 text-xs font-semibold uppercase text-white hover:bg-white hover:text-black transition-colors"
                   >
                     <DownloadSimple size={15} />
-                    <span>JSON ექსპორტი</span>
+                    <span>{ui.settings.exportJson}</span>
                   </button>
 
                   <label className="cursor-pointer inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 text-xs font-semibold uppercase text-white hover:bg-white hover:text-black transition-colors">
                     <UploadSimple size={15} />
-                    <span>JSON იმპორტი</span>
+                    <span>{ui.settings.importJson}</span>
                     <input
                       type="file"
                       accept="application/json"
@@ -1349,7 +1407,7 @@ export const AdminPage: React.FC = () => {
                     className="cursor-pointer inline-flex items-center gap-2 border border-red-500/40 px-4 py-2.5 text-xs font-semibold uppercase text-red-400 hover:bg-red-500 hover:text-white transition-colors"
                   >
                     <Trash size={15} />
-                    <span>საწყისზე დაბრუნება</span>
+                    <span>{ui.settings.resetDefaults}</span>
                   </button>
                 </div>
               </section>

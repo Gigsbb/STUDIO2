@@ -4,17 +4,20 @@ import type { CmsCampaign } from '../cms/types';
 import type { Language } from '../i18n/translations';
 import { ImageUploadSlot } from './ImageUploadSlot';
 import { GalleryManager } from './GalleryManager';
+import type { AdminUiCopy } from './adminI18n';
 
 interface CampaignsManagerProps {
   campaigns: CmsCampaign[];
   onChange: (next: CmsCampaign[]) => void;
   editLang: Language;
+  ui: AdminUiCopy;
 }
 
 export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
   campaigns,
   onChange,
   editLang,
+  ui,
 }) => {
   const [selectedSlug, setSelectedSlug] = useState<string>(campaigns[0]?.slug || '');
   const selected = campaigns.find((c) => c.slug === selectedSlug) ?? campaigns[0] ?? null;
@@ -63,7 +66,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
           className="cursor-pointer w-full inline-flex items-center justify-center gap-2 bg-white px-4 py-3 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200 transition-colors"
         >
           <Plus size={16} weight="bold" />
-          <span>ახალი კამპანიის დამატება</span>
+          <span>{ui.campaigns.addBtn}</span>
         </button>
 
         <div className="space-y-2">
@@ -86,7 +89,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
                     {camp.title[editLang] || camp.title.pl}
                   </p>
                   <p className="text-xs text-white/55">
-                    {camp.typeLabel[editLang]} · {camp.photos.length} ფოტო
+                    {camp.typeLabel[editLang]} · {ui.campaigns.photosCount(camp.photos.length)}
                   </p>
                 </button>
                 <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2">
@@ -114,7 +117,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
                     className="cursor-pointer inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
                   >
                     <Trash size={14} />
-                    <span>წაშლა</span>
+                    <span>{ui.campaigns.delete}</span>
                   </button>
                 </div>
               </div>
@@ -129,7 +132,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-wider text-white/75">
-                  კამპანიის სახელი ({editLang.toUpperCase()})
+                  {ui.campaigns.nameLabel} ({editLang.toUpperCase()})
                 </label>
                 <input
                   type="text"
@@ -146,7 +149,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
 
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-wider text-white/75">
-                  ტიპი ({editLang.toUpperCase()})
+                  {ui.campaigns.typeLabel} ({editLang.toUpperCase()})
                 </label>
                 <input
                   type="text"
@@ -164,7 +167,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
 
             <div className="space-y-1.5">
               <label className="text-xs uppercase tracking-wider text-white/75">
-                კლიენტის ვებსაიტი (URL)
+                {ui.campaigns.websiteLabel}
               </label>
               <input
                 type="url"
@@ -177,7 +180,7 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
 
             <div className="space-y-1.5">
               <label className="text-xs uppercase tracking-wider text-white/75">
-                აღწერა ({editLang.toUpperCase()})
+                {ui.campaigns.descLabel} ({editLang.toUpperCase()})
               </label>
               <textarea
                 rows={3}
@@ -194,16 +197,18 @@ export const CampaignsManager: React.FC<CampaignsManagerProps> = ({
 
             <div className="max-w-xs">
               <ImageUploadSlot
-                label="კამპანიის გარეკანი (Cover)"
+                label={ui.campaigns.coverLabel}
                 value={selected.cover}
                 aspectClass="aspect-[2/3]"
+                ui={ui}
                 onChange={(url) => updateSelected((c) => ({ ...c, cover: url }))}
               />
             </div>
 
             <GalleryManager
-              title={`ფოტოები — ${selected.title[editLang] || selected.title.pl}`}
+              title={`${ui.campaigns.photosHeading} — ${selected.title[editLang] || selected.title.pl}`}
               photos={selected.photos}
+              ui={ui}
               onChange={(next) => updateSelected((c) => ({ ...c, photos: next }))}
             />
           </div>

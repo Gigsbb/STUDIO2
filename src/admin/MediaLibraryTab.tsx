@@ -6,8 +6,13 @@ import {
   adminDeleteMedia,
   type UploadedMedia,
 } from './adminApi';
+import type { AdminUiCopy } from './adminI18n';
 
-export const MediaLibraryTab: React.FC = () => {
+interface MediaLibraryTabProps {
+  ui: AdminUiCopy;
+}
+
+export const MediaLibraryTab: React.FC<MediaLibraryTabProps> = ({ ui }) => {
   const [items, setItems] = useState<UploadedMedia[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -36,7 +41,7 @@ export const MediaLibraryTab: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('ნამდვილად გსურთ ამ სურათის სამუდამოდ წაშლა სერვერიდან?')) return;
+    if (!window.confirm(ui.confirms.deleteMedia)) return;
     const ok = await adminDeleteMedia(id);
     if (ok) setItems((prev) => prev.filter((m) => m.id !== id));
   };
@@ -52,11 +57,9 @@ export const MediaLibraryTab: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
         <div>
           <h2 className="text-lg font-bold uppercase tracking-wider text-white">
-            ატვირთული ფოტოების ბიბლიოთეკა (Cloudflare KV)
+            {ui.media.heading}
           </h2>
-          <p className="text-xs text-white/60">
-            ყველა ატვირთული სურათი ავტომატურად კონვერტირდება სწრაფ WebP ფორმატში
-          </p>
+          <p className="text-xs text-white/60">{ui.media.subtitle}</p>
         </div>
 
         <button
@@ -66,7 +69,7 @@ export const MediaLibraryTab: React.FC = () => {
           className="cursor-pointer inline-flex items-center gap-2 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200 disabled:opacity-50"
         >
           {uploading ? <SpinnerGap size={16} className="animate-spin" /> : <UploadSimple size={16} />}
-          <span>{uploading ? 'იტვირთება...' : '+ ახალი სურათის ატვირთვა'}</span>
+          <span>{uploading ? ui.media.uploading : ui.media.uploadBtn}</span>
         </button>
 
         <input
@@ -83,10 +86,10 @@ export const MediaLibraryTab: React.FC = () => {
       </div>
 
       {loading ? (
-        <p className="py-12 text-center text-sm text-white/60">იტვირთება...</p>
+        <p className="py-12 text-center text-sm text-white/60">{ui.media.loading}</p>
       ) : items.length === 0 ? (
         <div className="border border-dashed border-white/20 py-14 text-center text-sm text-white/50">
-          ჯერ ახალი სურათები არ აგიტვირთავთ. შეგიძლიათ ატვირთოთ აქედან ან პირდაპირ ნებისმიერი გალერეიდან.
+          {ui.media.empty}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -106,7 +109,7 @@ export const MediaLibraryTab: React.FC = () => {
                   className="cursor-pointer flex-1 inline-flex items-center justify-center gap-1 border border-white/20 py-1.5 text-[11px] text-white hover:bg-white hover:text-black transition-colors"
                 >
                   {copiedId === item.id ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedId === item.id ? 'დაკოპირდა' : 'URL'}</span>
+                  <span>{copiedId === item.id ? ui.media.copied : ui.media.copyUrl}</span>
                 </button>
                 <button
                   type="button"

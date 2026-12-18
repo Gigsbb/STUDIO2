@@ -2,12 +2,14 @@ import React, { useRef, useState } from 'react';
 import { UploadSimple, SpinnerGap } from '@phosphor-icons/react';
 import { resolveImgSrc } from '../cms/types';
 import { adminUploadImage } from './adminApi';
+import type { AdminUiCopy } from './adminI18n';
 
 interface ImageUploadSlotProps {
   label: string;
   value: string;
   onChange: (nextUrl: string) => void;
   aspectClass?: string;
+  ui: AdminUiCopy;
 }
 
 export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
@@ -15,6 +17,7 @@ export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
   value,
   onChange,
   aspectClass = 'aspect-square',
+  ui,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -29,7 +32,7 @@ export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
     if (res.ok && res.media) {
       onChange(res.media.url);
     } else {
-      setError(res.error || 'ატვირთვა ვერ მოხერხდა');
+      setError(res.error || ui.gallery.uploadErr);
     }
   };
 
@@ -44,7 +47,7 @@ export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
           className="cursor-pointer inline-flex items-center gap-1.5 border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors disabled:opacity-50"
         >
           {uploading ? <SpinnerGap size={13} className="animate-spin" /> : <UploadSimple size={13} />}
-          <span>{uploading ? 'იტვირთება...' : 'შეცვლა'}</span>
+          <span>{uploading ? ui.gallery.uploadingSingle : ui.gallery.change}</span>
         </button>
       </div>
 
@@ -64,7 +67,7 @@ export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
           <img src={resolveImgSrc(value)} alt={label} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xs text-white/40">
-            No image
+            {ui.gallery.noImage}
           </div>
         )}
       </div>
@@ -73,7 +76,7 @@ export const ImageUploadSlot: React.FC<ImageUploadSlotProps> = ({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="/api/media/... ან სურათის ID"
+        placeholder={ui.gallery.urlPlaceholder}
         className="w-full border border-white/15 bg-black px-2.5 py-1.5 text-xs text-white/85 focus:border-white focus:outline-none"
       />
       {error && <p className="text-xs text-red-400">{error}</p>}

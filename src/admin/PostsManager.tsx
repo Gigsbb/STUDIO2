@@ -13,6 +13,7 @@ import type { CmsPost } from '../cms/types';
 import type { Language } from '../i18n/translations';
 import { ImageUploadSlot } from './ImageUploadSlot';
 import { GalleryManager } from './GalleryManager';
+import type { AdminUiCopy } from './adminI18n';
 
 interface PostsManagerProps {
   posts: CmsPost[];
@@ -20,6 +21,7 @@ interface PostsManagerProps {
   onTogglePostsPageInMenu: (next: boolean) => void;
   onChange: (next: CmsPost[]) => void;
   editLang: Language;
+  ui: AdminUiCopy;
 }
 
 export const PostsManager: React.FC<PostsManagerProps> = ({
@@ -28,6 +30,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
   onTogglePostsPageInMenu,
   onChange,
   editLang,
+  ui,
 }) => {
   const [selectedId, setSelectedId] = useState<string | null>(posts[0]?.id ?? null);
   const selected = posts.find((p) => p.id === selectedId) ?? posts[0] ?? null;
@@ -77,15 +80,12 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
   return (
     <div className="space-y-5">
-      {/* Info bar + optional /posts page toggle */}
       <div className="flex flex-wrap items-center justify-between gap-4 border border-white/15 bg-zinc-950 p-4">
         <div className="space-y-0.5">
           <p className="text-xs font-bold uppercase tracking-wider text-white">
-            საკუთარი გვერდები და პოსტები
+            {ui.posts.bannerTitle}
           </p>
-          <p className="text-xs text-white/60">
-            აქ შეგიძლიათ თავად დაამატოთ ნებისმიერი ახალი გვერდი ან პოსტი (მაგ. `/p/my-page`) და აირჩიოთ, გამოჩნდეს თუ არა მენიუში.
-          </p>
+          <p className="text-xs text-white/60">{ui.posts.bannerDesc}</p>
         </div>
 
         <label className="cursor-pointer inline-flex items-center gap-2.5 text-xs text-white/85">
@@ -95,12 +95,11 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
             onChange={(e) => onTogglePostsPageInMenu(e.target.checked)}
             className="h-4 w-4 accent-white"
           />
-          <span>„პოსტები“ (/posts) საერთო გვერდის ჩვენება მენიუში</span>
+          <span>{ui.posts.showPostsInMenu}</span>
         </label>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: List */}
         <div className="lg:col-span-4 space-y-3">
           <button
             type="button"
@@ -108,12 +107,12 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
             className="cursor-pointer w-full inline-flex items-center justify-center gap-2 bg-white px-4 py-3 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200 transition-colors"
           >
             <Plus size={16} weight="bold" />
-            <span>ახალი გვერდის / პოსტის დამატება</span>
+            <span>{ui.posts.addBtn}</span>
           </button>
 
           {posts.length === 0 ? (
             <div className="border border-dashed border-white/20 p-6 text-center text-xs text-white/50">
-              ჯერ დამატებითი გვერდი ან პოსტი არ გაქვთ შექმნილი — საიტზე მხოლოდ ორიგინალი გვერდები ჩანს.
+              {ui.posts.emptyList}
             </div>
           ) : (
             <div className="space-y-2">
@@ -136,12 +135,12 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider">
                         <span className={post.published ? 'text-[#25D366]' : 'text-amber-400'}>
-                          {post.published ? '● აქტიური' : '○ დამალული'}
+                          {post.published ? ui.posts.active : ui.posts.hidden}
                         </span>
                         <span className="text-white/50">/p/{post.slug || post.id}</span>
                       </div>
                       <p className="mt-1.5 text-sm font-semibold text-white line-clamp-2">
-                        {post.title[editLang] || post.title.ka || post.title.pl || 'უსათაურო'}
+                        {post.title[editLang] || post.title.pl || post.title.ka || ui.posts.untitled}
                       </p>
                     </button>
 
@@ -170,7 +169,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
                         className="cursor-pointer inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300"
                       >
                         <Trash size={14} />
-                        <span>წაშლა</span>
+                        <span>{ui.posts.delete}</span>
                       </button>
                     </div>
                   </div>
@@ -180,11 +179,10 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
           )}
         </div>
 
-        {/* Right: Editor */}
         <div className="lg:col-span-8">
           {!selected ? (
             <div className="border border-dashed border-white/20 p-12 text-center text-sm text-white/50">
-              დააჭირეთ „ახალი გვერდის / პოსტის დამატება“ ახალი გვერდის ან პოსტის შესაქმნელად.
+              {ui.posts.emptySelect}
             </div>
           ) : (
             <div className="border border-white/15 bg-zinc-950 p-5 sm:p-6 space-y-6">
@@ -201,7 +199,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
                     ].join(' ')}
                   >
                     {selected.published ? <Eye size={15} /> : <EyeSlash size={15} />}
-                    <span>{selected.published ? 'გამოქვეყნებულია' : 'დამალულია'}</span>
+                    <span>{selected.published ? ui.posts.published : ui.posts.hidden}</span>
                   </button>
 
                   <button
@@ -215,7 +213,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
                     ].join(' ')}
                   >
                     <List size={15} />
-                    <span>{selected.showInMenu ? 'მენიუში ჩანს' : 'მენიუში დამალულია'}</span>
+                    <span>{selected.showInMenu ? ui.posts.inMenu : ui.posts.hiddenFromMenu}</span>
                   </button>
 
                   <input
@@ -240,7 +238,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs uppercase tracking-wider text-white/75">
-                    ბმული (URL slug)
+                    {ui.posts.slugLabel}
                   </label>
                   <input
                     type="text"
@@ -261,7 +259,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
                 <div className="space-y-1.5">
                   <label className="text-xs uppercase tracking-wider text-white/75">
-                    კატეგორია ({editLang.toUpperCase()})
+                    {ui.posts.categoryLabel} ({editLang.toUpperCase()})
                   </label>
                   <input
                     type="text"
@@ -278,7 +276,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
                 <div className="space-y-1.5">
                   <label className="text-xs uppercase tracking-wider text-white/75">
-                    სათაური ({editLang.toUpperCase()})
+                    {ui.posts.titleLabel} ({editLang.toUpperCase()})
                   </label>
                   <input
                     type="text"
@@ -296,7 +294,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-wider text-white/75">
-                  მოკლე აღწერა ({editLang.toUpperCase()})
+                  {ui.posts.excerptLabel} ({editLang.toUpperCase()})
                 </label>
                 <textarea
                   rows={2}
@@ -313,7 +311,7 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-wider text-white/75">
-                  გვერდის / პოსტის ტექსტი ({editLang.toUpperCase()})
+                  {ui.posts.bodyLabel} ({editLang.toUpperCase()})
                 </label>
                 <textarea
                   rows={6}
@@ -330,17 +328,19 @@ export const PostsManager: React.FC<PostsManagerProps> = ({
 
               <div className="max-w-sm">
                 <ImageUploadSlot
-                  label="მთავარი ფოტო (Cover)"
+                  label={ui.posts.coverLabel}
                   value={selected.coverImage}
                   aspectClass="aspect-[16/10]"
+                  ui={ui}
                   onChange={(url) => updateSelected((p) => ({ ...p, coverImage: url }))}
                 />
               </div>
 
               <GalleryManager
-                title="გვერდის / პოსტის ფოტოგალერეა"
+                title={ui.posts.galleryTitle}
                 photos={(selected.gallery || []).map((id) => ({ id }))}
                 allowWideToggle={false}
+                ui={ui}
                 onChange={(next) =>
                   updateSelected((p) => ({ ...p, gallery: next.map((item) => item.id) }))
                 }

@@ -11,6 +11,7 @@ import {
 import { resolveImgSrc, type CmsGalleryPhoto } from '../cms/types';
 import type { Language } from '../i18n/translations';
 import { adminUploadImage } from './adminApi';
+import type { AdminUiCopy } from './adminI18n';
 
 interface GalleryManagerProps {
   title: string;
@@ -19,6 +20,7 @@ interface GalleryManagerProps {
   allowWideToggle?: boolean;
   allowCaptions?: boolean;
   editLang?: Language;
+  ui: AdminUiCopy;
 }
 
 export const GalleryManager: React.FC<GalleryManagerProps> = ({
@@ -27,7 +29,8 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
   onChange,
   allowWideToggle = true,
   allowCaptions = false,
-  editLang = 'ka',
+  editLang = 'pl',
+  ui,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploadingCount, setUploadingCount] = useState(0);
@@ -49,7 +52,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
           caption: allowCaptions ? { pl: '', ka: '', en: '' } : undefined,
         });
       } else {
-        setError(res.error || 'ზოგიერთი სურათი ვერ აიტვირთა');
+        setError(res.error || ui.gallery.uploadErr);
       }
       setUploadingCount((c) => Math.max(0, c - 1));
     }
@@ -99,9 +102,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div>
           <h3 className="text-base font-bold uppercase tracking-wider text-white">{title}</h3>
-          <p className="text-xs text-white/60">
-            სულ: {photos.length} ფოტო — გამოიყენეთ ← / → განლაგების შესაცვლელად
-          </p>
+          <p className="text-xs text-white/60">{ui.gallery.totalHint(photos.length)}</p>
         </div>
 
         <button
@@ -116,9 +117,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
             <UploadSimple size={16} weight="bold" />
           )}
           <span>
-            {uploadingCount > 0
-              ? `იტვირთება (${uploadingCount})...`
-              : '+ ფოტოების დამატება'}
+            {uploadingCount > 0 ? ui.gallery.uploading(uploadingCount) : ui.gallery.addPhotos}
           </span>
         </button>
 
@@ -139,7 +138,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
 
       {photos.length === 0 ? (
         <div className="border border-dashed border-white/20 py-12 text-center text-sm text-white/50">
-          ფოტოები ჯერ არ არის დამატებული
+          {ui.gallery.empty}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -171,14 +170,13 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                 )}
               </div>
 
-              {/* Action Controls: Reorder, Layout Size, Delete */}
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     disabled={idx === 0}
                     onClick={() => move(idx, -1)}
-                    title="მარცხნივ / წინ გადატანა"
+                    title={ui.gallery.moveLeft}
                     className="cursor-pointer flex h-8 w-8 items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black disabled:opacity-30 transition-colors"
                   >
                     <ArrowLeft size={14} />
@@ -187,7 +185,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                     type="button"
                     disabled={idx === photos.length - 1}
                     onClick={() => move(idx, 1)}
-                    title="მარჯვნივ / უკან გადატანა"
+                    title={ui.gallery.moveRight}
                     className="cursor-pointer flex h-8 w-8 items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black disabled:opacity-30 transition-colors"
                   >
                     <ArrowRight size={14} />
@@ -198,7 +196,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleWide(idx)}
-                    title={photo.wide ? 'გახადე სტანდარტული (1×)' : 'გახადე განიერი (2×)'}
+                    title={photo.wide ? ui.gallery.makeNormal : ui.gallery.makeWide}
                     className={[
                       'cursor-pointer inline-flex h-8 items-center gap-1 border px-2 text-[11px] font-semibold uppercase transition-colors',
                       photo.wide
@@ -214,7 +212,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => remove(idx)}
-                  title="წაშლა"
+                  title={ui.gallery.delete}
                   className="cursor-pointer flex h-8 w-8 items-center justify-center border border-red-500/40 text-red-400 hover:bg-red-500 hover:text-white transition-colors"
                 >
                   <Trash size={14} />
@@ -226,7 +224,7 @@ export const GalleryManager: React.FC<GalleryManagerProps> = ({
                   type="text"
                   value={photo.caption?.[editLang] || ''}
                   onChange={(e) => updateCaption(idx, e.target.value)}
-                  placeholder={`წარწერა (${editLang.toUpperCase()})...`}
+                  placeholder={`${ui.gallery.captionPlaceholder} (${editLang.toUpperCase()})...`}
                   className="w-full border border-white/15 bg-black px-2 py-1.5 text-xs text-white focus:border-white focus:outline-none"
                 />
               )}
