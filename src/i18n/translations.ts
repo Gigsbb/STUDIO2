@@ -175,7 +175,7 @@ export interface TranslationContent {
 export const translations: Record<Language, TranslationContent> = {
   pl: {
     meta: {
-      title: 'studiopat.pl — Fotograf & Twórca wideo & Projektant graficzny',
+      title: 'studiopat.ge — Fotograf & Twórca wideo & Projektant graficzny',
       description:
         'Patrycja Guz — Fotograf, twórca wideo, projektant graficzny, ilustrator oraz autorski projekt Zdjęcie tęczówki oka. Tbilisi i Warszawa.',
     },
@@ -488,7 +488,7 @@ export const translations: Record<Language, TranslationContent> = {
 
   ka: {
     meta: {
-      title: 'studiopat.pl — ფოტოგრაფი, ვიდეოგრაფი და გრაფიკული დიზაინერი',
+      title: 'studiopat.ge — ფოტოგრაფი, ვიდეოგრაფი და გრაფიკული დიზაინერი',
       description:
         'პატრიცია გუზი — ფოტოგრაფი, ვიდეოგრაფი, გრაფიკული დიზაინერი, ილუსტრატორი და საავტორო პროექტი „თვალის ფერადი გარსის ფოტო“. თბილისი და ვარშავა.',
     },
@@ -803,7 +803,7 @@ export const translations: Record<Language, TranslationContent> = {
 
   en: {
     meta: {
-      title: 'studiopat.pl — Photographer & Video Creator & Graphic Designer',
+      title: 'studiopat.ge — Photographer & Video Creator & Graphic Designer',
       description:
         'Patrycja Guz — Photographer, video creator, graphic designer, illustrator, and the Iris Photography art project. Tbilisi & Warsaw.',
     },
