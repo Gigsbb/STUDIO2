@@ -2,7 +2,6 @@ import React from 'react';
 import {
   CaretUp,
   Phone,
-  WhatsappLogo,
   EnvelopeSimple,
   CalendarCheck,
 } from '@phosphor-icons/react';
@@ -64,55 +63,29 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
             </p>
           </div>
 
-          {/* Phone & Direct WhatsApp */}
+          {/* Phone */}
           <div>
             <p className="text-xs sm:text-sm uppercase tracking-wider text-white/80">
               {t.contact.callLabel}
             </p>
-            <div className="mt-1.5 flex flex-col xl:flex-row xl:items-center gap-3 xl:gap-5">
-              {/* Georgian number */}
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={`tel:${CONTACT_INFO.phoneGETel}`}
-                  className="inline-flex items-center gap-2.5 text-2xl sm:text-4xl lg:text-[50px] font-normal uppercase leading-tight tracking-tight text-white hover:opacity-75 transition-opacity"
-                >
-                  <Phone size={26} weight="regular" className="shrink-0 opacity-80 hidden sm:inline" />
-                  <span>{CONTACT_INFO.phoneGE}</span>
-                </a>
-                <a
-                  href={`https://wa.me/${CONTACT_INFO.phoneGEWa}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`WhatsApp ${CONTACT_INFO.phoneGE}`}
-                  title={`WhatsApp ${CONTACT_INFO.phoneGE}`}
-                  className="inline-flex h-10 w-10 items-center justify-center border border-[#25D366]/60 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black transition-colors"
-                >
-                  <WhatsappLogo size={22} weight="fill" />
-                </a>
-              </div>
+            <div className="mt-1.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-5">
+              <a
+                href={`tel:${CONTACT_INFO.phoneGETel}`}
+                className="inline-flex items-center gap-2.5 text-2xl sm:text-4xl lg:text-[50px] font-normal uppercase leading-tight tracking-tight text-white hover:opacity-75 transition-opacity"
+              >
+                <Phone size={26} weight="regular" className="shrink-0 opacity-80 hidden sm:inline" />
+                <span>{CONTACT_INFO.phoneGE}</span>
+              </a>
 
-              <span className="hidden xl:inline text-4xl text-white/40">/</span>
+              <span className="hidden sm:inline text-3xl lg:text-[46px] text-white/40">/</span>
 
-              {/* Polish number */}
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={`tel:${CONTACT_INFO.phonePLTel}`}
-                  className="inline-flex items-center gap-2.5 text-2xl sm:text-4xl lg:text-[50px] font-normal uppercase leading-tight tracking-tight text-white hover:opacity-75 transition-opacity"
-                >
-                  <Phone size={26} weight="regular" className="shrink-0 opacity-80 hidden sm:inline" />
-                  <span>{CONTACT_INFO.phonePL}</span>
-                </a>
-                <a
-                  href={`https://wa.me/${CONTACT_INFO.phonePLWa}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`WhatsApp ${CONTACT_INFO.phonePL}`}
-                  title={`WhatsApp ${CONTACT_INFO.phonePL}`}
-                  className="inline-flex h-10 w-10 items-center justify-center border border-[#25D366]/60 bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-black transition-colors"
-                >
-                  <WhatsappLogo size={22} weight="fill" />
-                </a>
-              </div>
+              <a
+                href={`tel:${CONTACT_INFO.phonePLTel}`}
+                className="inline-flex items-center gap-2.5 text-2xl sm:text-4xl lg:text-[50px] font-normal uppercase leading-tight tracking-tight text-white hover:opacity-75 transition-opacity"
+              >
+                <Phone size={26} weight="regular" className="shrink-0 opacity-80 hidden sm:inline" />
+                <span>{CONTACT_INFO.phonePL}</span>
+              </a>
             </div>
           </div>
 
