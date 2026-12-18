@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --studio-black: #000000;
+  --studio-light: #eeeeee;
+  --studio-white: #ffffff;
+  --studio-card: #f6f6f6;
+  --studio-border: #d8d8d8;
+  --studio-muted: #666666;
+  --studio-whatsapp: #25d366;
+  --font-studio: 'Open Sans', 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-studio);
+    background-color: var(--studio-black);
+    color: var(--studio-white);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--studio-black);
+    color: var(--studio-white);
+    overflow-x: hidden;
+  }
+
+  /* Ensure crisp focus visibility across light and dark sections */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #333333;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}
