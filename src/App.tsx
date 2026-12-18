@@ -76,6 +76,7 @@ const AppRoutes: React.FC = () => {
             element={<GraphicDesignerPage onOpenMenu={() => setMenuOpen(true)} />}
           />
           <Route path="/posts" element={<PostsPage onOpenMenu={() => setMenuOpen(true)} />} />
+          <Route path="/p/:slug" element={<PostsPage onOpenMenu={() => setMenuOpen(true)} />} />
           <Route path="/admin" element={<AdminPage />} />
           {/* Legacy .html compatibility redirects */}
           <Route path="/index.html" element={<Navigate to="/" replace />} />

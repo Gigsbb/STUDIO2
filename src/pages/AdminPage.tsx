@@ -334,7 +334,7 @@ export const AdminPage: React.FC = () => {
   const tabs: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'მთავარი & ტექსტები', icon: <House size={16} /> },
     { id: 'galleries', label: 'გალერეები & განლაგება', icon: <Images size={16} /> },
-    { id: 'posts', label: `პოსტები (${draft.posts.length})`, icon: <Article size={16} /> },
+    { id: 'posts', label: `პოსტები & გვერდები (${draft.posts.length})`, icon: <Article size={16} /> },
     { id: 'campaigns', label: `კამპანიები (${draft.productCampaigns.length})`, icon: <Briefcase size={16} /> },
     { id: 'video_iris', label: 'ვიდეო / Iris / დიზაინი', icon: <FilmStrip size={16} /> },
     { id: 'media', label: 'მედია ბიბლიოთეკა', icon: <FolderOpen size={16} /> },
@@ -816,10 +816,14 @@ export const AdminPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: POSTS */}
+        {/* TAB 3: POSTS & CUSTOM PAGES */}
         {activeTab === 'posts' && (
           <PostsManager
             posts={draft.posts}
+            showPostsPageInMenu={Boolean(draft.showPostsPageInMenu)}
+            onTogglePostsPageInMenu={(next) =>
+              updateDraft((p) => ({ ...p, showPostsPageInMenu: next }))
+            }
             editLang={editLang}
             onChange={(next) => updateDraft((p) => ({ ...p, posts: next }))}
           />

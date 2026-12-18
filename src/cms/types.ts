@@ -42,8 +42,10 @@ export interface CmsVideoReel {
 
 export interface CmsPost {
   id: string;
+  slug: string;
   date: string;
   published: boolean;
+  showInMenu?: boolean;
   coverImage: string;
   gallery: string[];
   category: LocalizedText;
@@ -92,6 +94,7 @@ export interface CmsData {
   };
   illustratorGallery: CmsGalleryPhoto[];
   graphicDesignerShowcase: string;
+  showPostsPageInMenu?: boolean;
   posts: CmsPost[];
 }
 
@@ -171,35 +174,7 @@ export function createDefaultCmsData(): CmsData {
     },
   }));
 
-  const defaultPosts: CmsPost[] = [
-    {
-      id: 'post-exhibition-2024',
-      date: '2024-12-08',
-      published: true,
-      coverImage: 'bcn',
-      gallery: ['bcm', 'bco', 'bcq', 'bcr'],
-      category: {
-        pl: 'Wystawa',
-        ka: 'გამოფენა',
-        en: 'Exhibition',
-      },
-      title: {
-        pl: 'Wystawa „Sztuka spojrzenia” — 30 unikalnych projektów tęczówki',
-        ka: 'გამოფენა „მზერის ხელოვნება“ — თვალის ფერადი გარსის 30 უნიკალური ნამუშევარი',
-        en: '“The Art of the Gaze” Exhibition — 30 Unique Iris Artworks',
-      },
-      excerpt: {
-        pl: 'Podsumowanie mojej pierwszej wystawy w Galerii Sztuki Współczesnej oraz zapowiedź nowego studia w Tbilisi.',
-        ka: 'ჩემი პირველი პერსონალური გამოფენის შეჯამება თანამედროვე ხელოვნების გალერეაში და ახალი სტუდიის ანონსი თბილისში.',
-        en: 'Highlights from my first solo exhibition at the Gallery of Contemporary Art and a preview of the upcoming Tbilisi studio.',
-      },
-      body: {
-        pl: 'Projekt „Zdjęcie tęczówki oka” został zaprezentowany podczas wyjątkowej wystawy „Sztuka spojrzenia” w Galerii Sztuki Współczesnej w Jastrzębiu Zdroju.\n\nPrzygotowałam 30 unikalnych obrazów — część wydrukowana na szkle dla maksymalnej głębi detalu, a część na matowym bawełnianym papierze rag w czarnych aluminiowych ramach. Obecnie tworzę dedykowaną przestrzeń studyjną w Tbilisi i zapraszam na indywidualne sesje oraz vouchery prezentowe.',
-        ka: 'პროექტი „თვალის ფერადი გარსის ფოტო“ წარმოდგენილი იყო პერსონალურ გამოფენაზე „მზერის ხელოვნება“ თანამედროვე ხელოვნების გალერეაში.\n\nწარმოვადგინე 30 უნიკალური ნამუშევარი — ნაწილი დაიბეჭდა მინაზე დეტალების სიღრმის გამოსაკვეთად, ნაწილი კი მატ ბამბის არტ-ქაღალდზე შავ ალუმინის ჩარჩოებში. ამჟამად ვქმნი ახალ სტუდიურ სივრცეს თბილისში და გეპატიჟებით ინდივიდუალურ სესიებზე.',
-        en: 'The “Iris Photography” project was showcased during my solo exhibition “The Art of the Gaze” at the Gallery of Contemporary Art.\n\nI presented 30 one-of-a-kind pieces — printed both on glass for extraordinary micro-detail and on matte cotton rag paper framed in black aluminum. I am now building a dedicated studio space in Tbilisi and welcoming bookings for private sessions and gift vouchers.',
-      },
-    },
-  ];
+  const defaultPosts: CmsPost[] = [];
 
   return {
     version: 1,
@@ -234,6 +209,7 @@ export function createDefaultCmsData(): CmsData {
     },
     illustratorGallery: ILLUSTRATOR_GALLERY.map((p) => ({ ...p })),
     graphicDesignerShowcase: GRAPHIC_DESIGNER_ASSETS.showcase,
+    showPostsPageInMenu: false,
     posts: defaultPosts,
   };
 }

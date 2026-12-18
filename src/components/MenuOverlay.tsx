@@ -38,7 +38,13 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
     };
   }, [isOpen, onClose]);
 
-  const hasPublishedPosts = cms.posts.some((p) => p.published);
+  const customMenuPages = cms.posts
+    .filter((p) => p.published && p.showInMenu)
+    .map((p) => ({
+      to: `/p/${p.slug || p.id}`,
+      label: p.title[lang] || p.title.pl || p.title.ka || p.title.en,
+      match: `/p/${p.slug || p.id}`,
+    }));
 
   const navLinks = [
     { to: '/fotograf/portret', label: t.nav.photographer, match: '/fotograf' },
@@ -46,7 +52,8 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
     { to: '/projekt-zdjecie-oka', label: t.nav.irisProject, match: '/projekt-zdjecie-oka' },
     { to: '/ilustrator', label: t.nav.illustrator, match: '/ilustrator' },
     { to: '/projektant-graficzny', label: t.nav.graphicDesigner, match: '/projektant-graficzny' },
-    ...(hasPublishedPosts ? [{ to: '/posts', label: POSTS_LABEL[lang], match: '/posts' }] : []),
+    ...customMenuPages,
+    ...(cms.showPostsPageInMenu ? [{ to: '/posts', label: POSTS_LABEL[lang], match: '/posts' }] : []),
   ];
 
   const socials = [
