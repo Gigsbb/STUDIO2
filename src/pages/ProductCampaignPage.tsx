@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowSquareOut } from '@phosphor-icons/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { PRODUCT_CAMPAIGNS, imgSrc } from '../data/portfolio';
+import { useCms } from '../cms/CmsContext';
+import { resolveImgSrc } from '../cms/types';
 import { PageShell } from '../components/PageShell';
 import { SiteHeader } from '../components/SiteHeader';
 import { ContactFooter } from '../components/ContactFooter';
@@ -14,28 +15,30 @@ interface ProductCampaignPageProps {
 
 export const ProductCampaignPage: React.FC<ProductCampaignPageProps> = ({ onOpenMenu }) => {
   const { slug } = useParams<{ slug: string }>();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { cms } = useCms();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const campaign = PRODUCT_CAMPAIGNS.find((c) => c.slug === slug);
+  const campaign = cms.productCampaigns.find((c) => c.slug === slug);
   if (!campaign) {
     return <Navigate to="/fotograf/produkt" replace />;
   }
 
-  const copy = t.photography.campaigns[campaign.slug];
+  const title = campaign.title[lang] || campaign.title.pl;
+  const description = campaign.description[lang] || campaign.description.pl;
 
   const lightboxItems: LightboxItem[] = useMemo(
     () =>
       campaign.photos.map((p, idx) => ({
-        src: imgSrc(p.id),
-        caption: `${copy.title} — ${idx + 1}`,
+        src: resolveImgSrc(p.id),
+        caption: `${title} — ${idx + 1}`,
       })),
-    [campaign.photos, copy.title]
+    [campaign.photos, title]
   );
 
   return (
     <PageShell>
-      <SiteHeader onOpenMenu={onOpenMenu} pageTitle={copy.title} />
+      <SiteHeader onOpenMenu={onOpenMenu} pageTitle={title} />
 
       <section className="px-5 sm:px-10 lg:px-[100px] pt-2 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -61,7 +64,7 @@ export const ProductCampaignPage: React.FC<ProductCampaignPageProps> = ({ onOpen
         </div>
 
         <p className="mt-6 max-w-3xl text-base sm:text-lg font-normal leading-relaxed text-white/90">
-          {copy.description}
+          {description}
         </p>
       </section>
 
@@ -69,7 +72,7 @@ export const ProductCampaignPage: React.FC<ProductCampaignPageProps> = ({ onOpen
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {campaign.photos.map((photo, idx) => (
             <button
-              key={photo.id}
+              key={`${photo.id}-${idx}`}
               type="button"
               onClick={() => setLightboxIndex(idx)}
               className={[
@@ -78,8 +81,8 @@ export const ProductCampaignPage: React.FC<ProductCampaignPageProps> = ({ onOpen
               ].join(' ')}
             >
               <img
-                src={imgSrc(photo.id)}
-                alt={`${copy.title} ${idx + 1}`}
+                src={resolveImgSrc(photo.id)}
+                alt={`${title} ${idx + 1}`}
                 loading="lazy"
                 className={[
                   'w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]',

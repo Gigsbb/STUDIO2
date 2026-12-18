@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { WhatsappLogo, Phone, CalendarCheck } from '@phosphor-icons/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useBooking } from '../context/BookingContext';
-import { CONTACT_INFO, HOME_ASSETS, imgSrc } from '../data/portfolio';
+import { useCms } from '../cms/CmsContext';
+import { cleanTel, cleanWhatsApp, resolveImgSrc } from '../cms/types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface MenuOverlayProps {
@@ -12,9 +13,16 @@ interface MenuOverlayProps {
   onClose: () => void;
 }
 
+const POSTS_LABEL = {
+  pl: 'AKTUALNOŚCI',
+  ka: 'პოსტები',
+  en: 'POSTS',
+};
+
 export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { openBooking } = useBooking();
+  const { cms } = useCms();
   const location = useLocation();
 
   useEffect(() => {
@@ -30,20 +38,23 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
     };
   }, [isOpen, onClose]);
 
+  const hasPublishedPosts = cms.posts.some((p) => p.published);
+
   const navLinks = [
     { to: '/fotograf/portret', label: t.nav.photographer, match: '/fotograf' },
     { to: '/tworca-wideo', label: t.nav.videoCreator, match: '/tworca-wideo' },
     { to: '/projekt-zdjecie-oka', label: t.nav.irisProject, match: '/projekt-zdjecie-oka' },
     { to: '/ilustrator', label: t.nav.illustrator, match: '/ilustrator' },
     { to: '/projektant-graficzny', label: t.nav.graphicDesigner, match: '/projektant-graficzny' },
+    ...(hasPublishedPosts ? [{ to: '/posts', label: POSTS_LABEL[lang], match: '/posts' }] : []),
   ];
 
   const socials = [
-    { label: 'INSTAGRAM', href: CONTACT_INFO.socials.instagram },
-    { label: 'FACEBOOK', href: CONTACT_INFO.socials.facebook },
-    { label: 'LINKED IN', href: CONTACT_INFO.socials.linkedin },
-    { label: 'BEHANCE', href: CONTACT_INFO.socials.behance },
-  ];
+    { label: 'INSTAGRAM', href: cms.contact.socials.instagram },
+    { label: 'FACEBOOK', href: cms.contact.socials.facebook },
+    { label: 'LINKED IN', href: cms.contact.socials.linkedin },
+    { label: 'BEHANCE', href: cms.contact.socials.behance },
+  ].filter((s) => Boolean(s.href));
 
   return (
     <AnimatePresence>
@@ -59,11 +70,10 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
           className="fixed inset-0 z-50 overflow-y-auto bg-black text-white"
         >
           <div className="mx-auto flex min-h-[100dvh] max-w-[1440px] flex-col justify-between px-6 sm:px-10 lg:px-12 py-6 sm:py-8">
-            {/* Top Bar */}
             <div className="flex items-center justify-between gap-4">
               <Link to="/" onClick={onClose} aria-label={t.nav.home} className="shrink-0">
                 <img
-                  src={imgSrc(HOME_ASSETS.logoSmall)}
+                  src={resolveImgSrc(cms.homeAssets.logoSmall)}
                   alt="PAT. StudioPat"
                   width={117}
                   height={78}
@@ -83,7 +93,6 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
               </div>
             </div>
 
-            {/* Main Navigation */}
             <div className="my-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
               <div className="lg:col-span-4 order-2 lg:order-1 space-y-6">
                 <p className="text-sm uppercase tracking-wider text-white/80 whitespace-pre-line leading-relaxed">
@@ -92,7 +101,7 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
 
                 <div className="flex flex-wrap gap-3 pt-2">
                   <a
-                    href={`https://wa.me/${CONTACT_INFO.phoneGEWa}`}
+                    href={`https://wa.me/${cleanWhatsApp(cms.contact.phoneGE)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 border border-[#25D366]/60 bg-[#25D366]/10 px-4 py-2.5 text-xs uppercase tracking-wider text-[#25D366] hover:bg-[#25D366] hover:text-black transition-colors"
@@ -101,11 +110,11 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
                     <span>WhatsApp</span>
                   </a>
                   <a
-                    href={`tel:${CONTACT_INFO.phoneGETel}`}
+                    href={`tel:${cleanTel(cms.contact.phoneGE)}`}
                     className="inline-flex items-center gap-2 border border-white/25 px-4 py-2.5 text-xs uppercase tracking-wider text-white hover:bg-white hover:text-black transition-colors"
                   >
                     <Phone size={16} weight="regular" />
-                    <span>{CONTACT_INFO.phoneGE}</span>
+                    <span>{cms.contact.phoneGE}</span>
                   </a>
                 </div>
               </div>
@@ -144,17 +153,16 @@ export const MenuOverlay: React.FC<MenuOverlayProps> = ({ isOpen, onClose }) => 
               </nav>
             </div>
 
-            {/* Bottom Socials */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm uppercase tracking-wider text-white/70">
-                <a href={`tel:${CONTACT_INFO.phoneGETel}`} className="hover:text-white transition-colors">
-                  {CONTACT_INFO.phoneGE}
+                <a href={`tel:${cleanTel(cms.contact.phoneGE)}`} className="hover:text-white transition-colors">
+                  {cms.contact.phoneGE}
                 </a>
-                <a href={`tel:${CONTACT_INFO.phonePLTel}`} className="hover:text-white transition-colors">
-                  {CONTACT_INFO.phonePL}
+                <a href={`tel:${cleanTel(cms.contact.phonePL)}`} className="hover:text-white transition-colors">
+                  {cms.contact.phonePL}
                 </a>
-                <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-white transition-colors">
-                  {CONTACT_INFO.email}
+                <a href={`mailto:${cms.contact.email}`} className="hover:text-white transition-colors">
+                  {cms.contact.email}
                 </a>
               </div>
 

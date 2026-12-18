@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { ILLUSTRATOR_GALLERY, imgSrc } from '../data/portfolio';
+import { useCms } from '../cms/CmsContext';
+import { resolveImgSrc } from '../cms/types';
 import { PageShell } from '../components/PageShell';
 import { SiteHeader } from '../components/SiteHeader';
 import { ContactFooter } from '../components/ContactFooter';
@@ -12,15 +13,16 @@ interface IllustratorPageProps {
 
 export const IllustratorPage: React.FC<IllustratorPageProps> = ({ onOpenMenu }) => {
   const { t } = useLanguage();
+  const { cms } = useCms();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const lightboxItems: LightboxItem[] = useMemo(
     () =>
-      ILLUSTRATOR_GALLERY.map((item, i) => ({
-        src: imgSrc(item.id),
+      cms.illustratorGallery.map((item, i) => ({
+        src: resolveImgSrc(item.id),
         caption: `${t.illustrator.pageTitle} — ${i + 1}`,
       })),
-    [t.illustrator.pageTitle]
+    [cms.illustratorGallery, t.illustrator.pageTitle]
   );
 
   return (
@@ -35,9 +37,9 @@ export const IllustratorPage: React.FC<IllustratorPageProps> = ({ onOpenMenu }) 
 
       <section className="w-full bg-[#242424] py-10 sm:py-14 px-5 sm:px-10 lg:px-[52px]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {ILLUSTRATOR_GALLERY.map((item, idx) => (
+          {cms.illustratorGallery.map((item, idx) => (
             <button
-              key={item.id}
+              key={`${item.id}-${idx}`}
               type="button"
               onClick={() => setLightboxIndex(idx)}
               className={[
@@ -46,7 +48,7 @@ export const IllustratorPage: React.FC<IllustratorPageProps> = ({ onOpenMenu }) 
               ].join(' ')}
             >
               <img
-                src={imgSrc(item.id)}
+                src={resolveImgSrc(item.id)}
                 alt={`${t.illustrator.pageTitle} ${idx + 1}`}
                 loading="lazy"
                 className={[

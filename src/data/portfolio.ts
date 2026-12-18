@@ -15,7 +15,18 @@ export const CONTACT_INFO = {
   cvPdfUrl: 'https://drive.google.com/file/d/1XCqb7DWAYFbopU8_m7cqGiWjyC_UR_n_/view',
 };
 
-export const imgSrc = (id: string) => `/images/${id}.webp`;
+export const imgSrc = (id: string) => {
+  if (!id) return '';
+  if (
+    id.startsWith('/') ||
+    id.startsWith('http://') ||
+    id.startsWith('https://') ||
+    id.startsWith('data:')
+  ) {
+    return id;
+  }
+  return `/images/${id}.webp`;
+};
 
 export const HOME_ASSETS = {
   logoLarge: 'bjj',

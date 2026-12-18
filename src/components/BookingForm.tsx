@@ -7,7 +7,8 @@ import {
   PaperPlaneTilt,
 } from '@phosphor-icons/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { CONTACT_INFO } from '../data/portfolio';
+import { useCms } from '../cms/CmsContext';
+import { cleanWhatsApp } from '../cms/types';
 
 interface BookingFormProps {
   initialService?: string;
@@ -34,6 +35,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   compact = false,
 }) => {
   const { t } = useLanguage();
+  const { cms } = useCms();
   const [form, setForm] = useState<FormState>({
     name: '',
     contact: '',
@@ -94,10 +96,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     return lines.join('\n');
   };
 
-  const whatsappUrl = `https://wa.me/${CONTACT_INFO.phoneGEWa}?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/${cleanWhatsApp(cms.contact.phoneGE)}?text=${encodeURIComponent(
     buildFormattedText()
   )}`;
-  const mailtoUrl = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+  const mailtoUrl = `mailto:${cms.contact.email}?subject=${encodeURIComponent(
     `StudioPat Booking — ${getServiceLabel()}`
   )}&body=${encodeURIComponent(buildFormattedText())}`;
 

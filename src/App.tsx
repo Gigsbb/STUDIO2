@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { CmsProvider } from './cms/CmsContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { BookingProvider } from './context/BookingContext';
 import { MenuOverlay } from './components/MenuOverlay';
@@ -24,6 +25,12 @@ const IllustratorPage = lazy(() =>
 );
 const GraphicDesignerPage = lazy(() =>
   import('./pages/GraphicDesignerPage').then((m) => ({ default: m.GraphicDesignerPage }))
+);
+const PostsPage = lazy(() =>
+  import('./pages/PostsPage').then((m) => ({ default: m.PostsPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
 );
 
 const ScrollToTopOnRoute: React.FC = () => {
@@ -68,6 +75,8 @@ const AppRoutes: React.FC = () => {
             path="/projektant-graficzny"
             element={<GraphicDesignerPage onOpenMenu={() => setMenuOpen(true)} />}
           />
+          <Route path="/posts" element={<PostsPage onOpenMenu={() => setMenuOpen(true)} />} />
+          <Route path="/admin" element={<AdminPage />} />
           {/* Legacy .html compatibility redirects */}
           <Route path="/index.html" element={<Navigate to="/" replace />} />
           <Route path="/fotograf-portret.html" element={<Navigate to="/fotograf/portret" replace />} />
@@ -93,13 +102,15 @@ const AppRoutes: React.FC = () => {
 
 export function App() {
   return (
-    <LanguageProvider>
-      <BookingProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </BookingProvider>
-    </LanguageProvider>
+    <CmsProvider>
+      <LanguageProvider>
+        <BookingProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </BookingProvider>
+      </LanguageProvider>
+    </CmsProvider>
   );
 }
 

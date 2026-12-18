@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
-import { translations, type Language, type TranslationContent } from './translations';
+import type { Language, TranslationContent } from './translations';
+import { useCms } from '../cms/CmsContext';
 
 interface LanguageContextValue {
   lang: Language;
@@ -24,6 +25,7 @@ function detectInitialLang(): Language {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { cms } = useCms();
   const [lang, setLangState] = useState<Language>(detectInitialLang);
 
   const setLang = useCallback((next: Language) => {
@@ -35,18 +37,20 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, []);
 
+  const currentT = cms.translations[lang];
+
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = translations[lang].meta.title;
-  }, [lang]);
+    document.title = currentT.meta.title;
+  }, [lang, currentT.meta.title]);
 
   const value = useMemo<LanguageContextValue>(
     () => ({
       lang,
       setLang,
-      t: translations[lang],
+      t: currentT,
     }),
-    [lang, setLang]
+    [lang, setLang, currentT]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

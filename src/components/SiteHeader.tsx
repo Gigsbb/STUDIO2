@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { WhatsappLogo, Phone } from '@phosphor-icons/react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { CONTACT_INFO, HOME_ASSETS, imgSrc } from '../data/portfolio';
+import { useCms } from '../cms/CmsContext';
+import { cleanTel, cleanWhatsApp, resolveImgSrc } from '../cms/types';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface SiteHeaderProps {
@@ -12,15 +13,15 @@ interface SiteHeaderProps {
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenMenu, pageTitle }) => {
   const { t } = useLanguage();
+  const { cms } = useCms();
 
   return (
     <header className="w-full bg-black text-white px-5 sm:px-10 lg:px-[43px] pt-6 sm:pt-7 pb-4">
       <div className="flex items-start justify-between gap-4">
-        {/* Left: PAT. Logo + stacked subtitle underneath (matching studiopat.pl subpages) */}
         <div className="flex flex-col items-start gap-2.5">
           <Link to="/" aria-label={t.nav.home} className="shrink-0">
             <img
-              src={imgSrc(HOME_ASSETS.logoSmall)}
+              src={resolveImgSrc(cms.homeAssets.logoSmall)}
               alt="PAT. StudioPat"
               width={117}
               height={78}
@@ -32,11 +33,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenMenu, pageTitle })
           </span>
         </div>
 
-        {/* Right: Controls row + Right-aligned page title (matching studiopat.pl) */}
         <div className="flex flex-col items-end gap-5 sm:gap-7">
           <div className="flex items-center gap-2 sm:gap-3.5 pt-1">
             <a
-              href={`https://wa.me/${CONTACT_INFO.phoneGEWa}`}
+              href={`https://wa.me/${cleanWhatsApp(cms.contact.phoneGE)}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="WhatsApp"
@@ -46,9 +46,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onOpenMenu, pageTitle })
               <WhatsappLogo size={17} weight="fill" />
             </a>
             <a
-              href={`tel:${CONTACT_INFO.phoneGETel}`}
+              href={`tel:${cleanTel(cms.contact.phoneGE)}`}
               aria-label={t.contact.callCta}
-              title={CONTACT_INFO.phoneGE}
+              title={cms.contact.phoneGE}
               className="hidden sm:inline-flex h-8 w-8 items-center justify-center border border-white/25 text-white hover:bg-white hover:text-black transition-colors"
             >
               <Phone size={16} weight="regular" />
